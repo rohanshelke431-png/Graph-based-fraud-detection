@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Center - AI Fraud Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-900 text-slate-200 font-['Inter'] min-h-screen">
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-white">FRAUD<span class="text-blue-500">AI</span></span>
+            </div>
+            <button onclick="logout()" class="text-sm text-slate-400 hover:text-white transition-colors">Logout</button>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 py-12">
+        <header class="mb-12">
+            <h1 class="text-4xl font-bold text-white mb-4">Analysis Center</h1>
+            <p class="text-slate-400 text-lg">Configure your detection pipeline and upload transaction datasets.</p>
+        </header>
+
+        <!-- Mode Selection -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div onclick="setMode('zip')" id="modeZip" class="mode-card glass-card p-6 rounded-2xl border-2 border-transparent cursor-pointer hover:border-blue-500/50 transition-all active">
+                <div class="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400 mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                </div>
+                <h3 class="font-bold text-white">ZIP Upload</h3>
+                <p class="text-xs text-slate-500 mt-2">Preferred. Upload archive containing features, edges, and classes.</p>
+            </div>
+            <div onclick="setMode('multi')" id="modeMulti" class="mode-card glass-card p-6 rounded-2xl border-2 border-transparent cursor-pointer hover:border-blue-500/50 transition-all">
+                <div class="w-10 h-10 bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-400 mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <h3 class="font-bold text-white">Multi-File</h3>
+                <p class="text-xs text-slate-500 mt-2">Upload separate CSVs for features, edges, and classes.</p>
+            </div>
+            <div onclick="setMode('demo')" id="modeDemo" class="mode-card glass-card p-6 rounded-2xl border-2 border-transparent cursor-pointer hover:border-blue-500/50 transition-all">
+                <div class="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.673.337a4 4 0 01-2.574.345l-2.387-.477a2 2 0 00-1.022.547l-2.146 2.146a2 2 0 01-2.828 0l-2.146-2.146a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.673.337a4 4 0 01-2.574.345l-2.387-.477a2 2 0 00-1.022.547l-2.146 2.146a2 2 0 01-2.828 0l-2.146-2.146"></path></svg>
+                </div>
+                <h3 class="font-bold text-white">Demo Mode</h3>
+                <p class="text-xs text-slate-500 mt-2">Load sample data from the Elliptic Bitcoin dataset.</p>
+            </div>
+        </div>
+
+        <!-- Dynamic Form -->
+        <div class="glass-card p-8 rounded-3xl border border-slate-700/50 mb-8">
+            <div id="zipInput" class="upload-section">
+                <div class="border-2 border-dashed border-slate-700 rounded-2xl p-12 text-center hover:border-blue-500/50 transition-colors group">
+                    <input type="file" id="fileZip" class="hidden" accept=".zip">
+                    <label for="fileZip" class="cursor-pointer">
+                        <svg class="w-12 h-12 text-slate-600 mx-auto mb-4 group-hover:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        <p class="text-white font-medium">Click to upload dataset.zip</p>
+                        <p class="text-slate-500 text-sm mt-1">Must contain features, edgelist, and classes CSVs</p>
+                    </label>
+                </div>
+            </div>
+
+            <div id="multiInput" class="upload-section hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+                        <label class="text-xs font-bold text-slate-500 uppercase">Features CSV</label>
+                        <input type="file" id="fileFeatures" class="mt-2 text-xs text-slate-400 block w-full">
+                    </div>
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+                        <label class="text-xs font-bold text-slate-500 uppercase">Edges CSV</label>
+                        <input type="file" id="fileEdges" class="mt-2 text-xs text-slate-400 block w-full">
+                    </div>
+                    <div class="p-4 bg-slate-800/50 rounded-xl border border-slate-700">
+                        <label class="text-xs font-bold text-slate-500 uppercase">Classes CSV</label>
+                        <input type="file" id="fileClasses" class="mt-2 text-xs text-slate-400 block w-full">
+                    </div>
+                </div>
+            </div>
+
+            <div id="demoInput" class="upload-section hidden text-center py-8">
+                <button onclick="loadDemo()" class="bg-emerald-600 hover:bg-emerald-500 px-8 py-3 rounded-xl font-bold text-white transition-all shadow-lg shadow-emerald-900/20">
+                    Initialize Demo Environment
+                </button>
+            </div>
+            
+            <div id="uploadStatus" class="mt-4 text-center text-sm font-medium hidden"></div>
+        </div>
+
+        <!-- Model Configuration -->
+        <div class="glass-card p-8 rounded-3xl border border-slate-700/50">
+            <h2 class="text-xl font-bold text-white mb-6">Pipeline Configuration</h2>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-3">Detection Model</label>
+                    <div class="relative">
+                        <select id="modelSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-4 text-white appearance-none focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="">Loading models...</option>
+                        </select>
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Available models detected from backend environment.</p>
+                </div>
+
+                <button id="runBtn" disabled class="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-900/20 transition-all flex items-center justify-center gap-2">
+                    <span>Execute Prediction Engine</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] flex items-center justify-center hidden">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin mx-auto mb-6"></div>
+            <h2 class="text-2xl font-bold text-white mb-2">Analyzing Patterns...</h2>
+            <p class="text-slate-400">Processing graph embeddings and feature vectors.</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let currentMode = 'zip';
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active', 'border-blue-500/50'));
+            document.getElementById('mode' + mode.charAt(0).toUpperCase() + mode.slice(1)).classList.add('active', 'border-blue-500/50');
+            
+            document.querySelectorAll('.upload-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(mode + 'Input').classList.remove('hidden');
+        }
+
+        // Initialize models on load
+        window.addEventListener('load', fetchModels);
+    </script>
+</body>
+</html>
